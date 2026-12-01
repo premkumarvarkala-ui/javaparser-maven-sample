@@ -58,10 +58,15 @@
             </plugin>
         </plugins>
     </build>
-    <distributionManagement>
+    
+<distributionManagement>
     <repository>
         <id>nexus</id>
         <url>http://172.31.22.186:8081/repository/maven-releases/</url>
     </repository>
+    <snapshotRepository>
+        <id>nexus</id>
+        <url>http://172.31.22.186:8081/repository/maven-snapshots/</url>
+    </snapshotRepository>
 </distributionManagement>
 </project>
