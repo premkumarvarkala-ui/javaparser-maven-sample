@@ -26,6 +26,7 @@
             <artifactId>javaparser-core</artifactId>
             <version>3.28.2</version>
         </dependency>
+
     </dependencies>
 
     <!-- This blob of configuration tells Maven to make the jar executable. You can run it with:
@@ -57,4 +58,10 @@
             </plugin>
         </plugins>
     </build>
+    <distributionManagement>
+    <repository>
+        <id>nexus</id>
+        <url>http://172.31.22.186:8081/repository/maven-releases/</url>
+    </repository>
+</distributionManagement>
 </project>

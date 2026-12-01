@@ -38,15 +38,57 @@ pipeline {
                 sh 'ls -lh target/'
             }
         }
+
+        stage("Nexus Upload") {
+            steps {
+
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'nexus-credentials',
+                        usernameVariable: 'NEXUS_USER',
+                        passwordVariable: 'NEXUS_PASSWORD'
+                    )
+                ]) {
+
+                    sh '''
+                        set +x
+
+                        mkdir -p "$WORKSPACE/.m2"
+
+                        cat > "$WORKSPACE/.m2/settings.xml" <<EOF
+<settings>
+    <servers>
+        <server>
+            <id>nexus</id>
+            <username>${NEXUS_USER}</username>
+            <password>${NEXUS_PASSWORD}</password>
+        </server>
+    </servers>
+</settings>
+EOF
+
+                        chmod 600 "$WORKSPACE/.m2/settings.xml"
+
+                        echo "Uploading artifact to Nexus..."
+
+                        mvn -s "$WORKSPACE/.m2/settings.xml" deploy -DskipTests
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build completed successfully!'
+            echo 'Build and Nexus artifact upload completed successfully!'
         }
 
         failure {
-            echo 'Build failed!'
+            echo 'Build or Nexus artifact upload failed!'
+        }
+
+        always {
+            sh 'rm -f "$WORKSPACE/.m2/settings.xml" || true'
         }
     }
 }
